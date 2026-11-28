@@ -1,0 +1,17 @@
+metric,value
+command_skill_wrap_pairs_collapsed,0
+conflicting_usage_message_ids,5893
+cross_transcript_duplicate_usage_lines,5378
+duplicate_usage_lines,114916
+files,1757
+focus_agent_dispatches,646
+focus_legacy_task_dispatches,0
+lines,729228
+main_transcripts,416
+non_object_lines,0
+source_bytes,4182114772
+subagent_transcripts,1341
+unmatched_focus_agent_dispatches,15
+unmatched_focus_subagent_transcripts,14
+unparsable_lines,0
+usage_without_message_id,0

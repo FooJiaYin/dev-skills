@@ -1,0 +1,9 @@
+subagent_type,dispatches,matched,unmatched,prompt_chars,weighted_units
+general-purpose,442,429,13,1766666,722195866.4
+unspecified,110,108,2,361677,131582791.55
+Explore,62,62,0,146888,25122846.95
+fork,13,13,0,34991,17470837.2
+web-fetch,15,15,0,19558,2455724.2
+Plan,1,1,0,12963,440958.5
+claude-code-guide,2,2,0,2700,348600.35
+feature-dev:code-reviewer,1,1,0,3365,343003.55

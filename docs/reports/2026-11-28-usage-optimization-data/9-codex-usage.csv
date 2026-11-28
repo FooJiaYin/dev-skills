@@ -1,0 +1,6 @@
+pattern,bash_commands
+codex exec,12
+codex cloud,3
+codex -C,4
+codex review,7
+any_matching_command,22

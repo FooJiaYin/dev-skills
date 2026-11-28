@@ -1,0 +1,9 @@
+scope,category,raw_tokens,weighted_units,share_pct
+all,input_tokens,642486,642486,0.02
+all,cache_creation_input_tokens,513648625,642060781.25,21.2
+all,cache_read_input_tokens,19625331437,1962533143.7,64.8
+all,output_tokens,84646963,423234815,13.98
+focus,input_tokens,119615,119615,0.01
+focus,cache_creation_input_tokens,289782953,362228691.25,18.92
+focus,cache_read_input_tokens,13150885994,1315088599.4,68.69
+focus,output_tokens,47406975,237034875,12.38

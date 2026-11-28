@@ -15,7 +15,12 @@
   - Seen（各次出事的點都不同，共同點是派出去之前沒規劃）：pimi 11/17——8 GB 機器同時 4–6 個 agent 各跑整合測試再加本機映像 build，swap 12 GB、同一支測試從 2 分鐘變 11 分鐘、資料庫當掉；後來四個 agent 各跑一份整套單元測試，每份 34–45 分鐘，使用者說「直接大家一起跑一測試如何」，改成只跑一次後整輪 11 分鐘；38 個測試檔寫完才去讀測試工具說明，35 個是每條重建資料。meetmeoffline 10/23——每個 agent 自己起 server、自己截圖，驗收 agent 截 68 張、每張重開 Chrome，使用者問「為什麼每個agent要做那麼久？」「驗證你可以派另外一個agent負責，或是自己做」。meetmeoffline 10/28——5 個檢查 agent 各開一台 dev server，使用者說「verify 太久了」「現在整台電腦很慢」「一次跑一個agent就好」；同日另一個 session 說了集中驗證，結果主對話也沒截圖，畫面問題是使用者自己抓到的。sparktoy 10/22——worktree 沒有 `node_modules`，三個 agent 都以未驗證交件。反例（brief 先寫清楚驗證範圍，沒出事）：meetmeoffline 10/28 工作人員後台「只跑 `tsc -b`，不起 dev server、不截圖」；poolgress 9/5、9/6「pytest 最多跑兩次」「只跑自己的測試檔、最多修兩輪、不跑整包」。
 - **跑很久的指令，輸出先存成檔再篩選**（`cmd > log 2>&1; grep … log`），不要直接接 `| grep … | head`：`head` 先吃滿就看不到結尾的結果，等於白跑。（Seen：一支 10 分鐘的測試接了 `grep … | head -8`，摘要行被前面 8 行雜訊擠掉，結果未知只能重來。）
 - **要 agent 產出長檔時，prompt 一律寫明「分段寫入：先 Write 前段，之後每段用 Edit 追加；每欄精簡在一行」**。一次 Write 整份長輸出會 API 逾時，或 20–40 分鐘無動靜看似卡死。判斷卡住要看輸入規模與同批其他 agent 的耗時，不要只看時間（seen：誤判卡住而重派，原 agent 隨後正常交件）。
-- **Subagent 模型：不要用 Fable。** 抽取、分類、歸納用 `sonnet`；需要判斷與綜合的撰寫用 `opus`。先派 1–2 個試跑確認品質再全量派出。
+- **派工交給誰**：做到一半會不會需要 brief 沒寫的決定？
+  - 不會 → **Codex**；要 Chrome／Notion MCP／Artifact 或連網路 → Claude `sonnet`；只讀 → Explore。
+  - 會 → 只有這四種用 `opus`：給使用者做決定的方案、會引導 agent 的文字（skill、CLAUDE.md）、原因不明的除錯、便宜模型做過品質不夠。其他先在主對話做完決定再照「不會」派。不用 Fable。
+  - （Seen 2026-11-28：11 月明指 opus 的派工佔用量 38%，Codex 只用 22 次。見 `docs/reports/2026-11-28-usage-optimization.md`。）
+- **派 Codex**（`codex exec` 不會問，沒寫的就自己猜）：brief 寫明目標、可以改的檔（逐一列出）、不准動的、怎樣算完成、拿不準時選最小改動並列進「判斷清單」（決定了什麼、為什麼、沒選哪個）。交件後 `codex exec resume <id>` 叫它逐條對照 brief 審自己的判斷清單，主對話再看 `git diff --stat` 沒超出範圍、讀判斷清單。`-s workspace-write` 不能連網路、不能寫 `-C` 以外的地方；`resume` 沒有 `-s`，預設唯讀，要改檔得加 `-c sandbox_mode="workspace-write"`。
+- 先派 1–2 個試跑確認品質再全量派出。
 - **Fan-out prompt 寫明「不要再派 agent，自己依序做完」。** 子 agent 回報「未完成」時，先用 `ListAgents` 看它派出的子 agent 是否還在跑，再決定接續或重派（seen：兩組交回未完成，其子 agent 其實還在跑，叫它重做差點雙寫同一批檔）。回報進度一律 `ls` 輸出檔來數，不憑記憶。
 - **WebSearch 整個 session（主對話＋所有子 agent）共用 200 次，文件未記載、無設定可調；WebFetch 不受限。** 研究型 fan-out 前先估「系統數 × 約 20 次」，超過就分到不同 session 跑，或在 prompt 直接給文件網址讓 agent 用 WebFetch。
 - **派實作 agent 前，把任務 `# Context`／會議裡每一條具體的 UI 要求（放哪裡、長怎樣、用語）逐字抄進 prompt 當驗收條件；交回時逐條核對（用 `/align end`），沒做到的直接告訴我。** 只寫邏輯不寫位置，agent 會放在它覺得方便的地方。（Seen：會議寫「參數介面將類似現有稅費係數欄位」，prompt 只寫換算規則，利潤率被塞進每個公式的「編輯」步驟表，我問「為什麼沒看到利潤input？在哪裡」才發現。）

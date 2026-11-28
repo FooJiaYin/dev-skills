@@ -1,0 +1,14 @@
+{
+  "all_api_calls": 84715,
+  "all_weighted_units": 3028471225.950002,
+  "focus_api_calls": 52552,
+  "focus_weighted_units": 1914471780.6500063,
+  "focus_raw_tokens": {
+    "input_tokens": 119615,
+    "cache_creation_input_tokens": 289782953,
+    "cache_read_input_tokens": 13150885994,
+    "output_tokens": 47406975
+  },
+  "focus_subagent_weighted_units": 909797074.5999943,
+  "focus_tool_result_bytes": 577114576
+}

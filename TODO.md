@@ -23,6 +23,11 @@
 - [ ] `session-log.py` 的 `[agent]` hook 只手動加在這台的 `~/.claude/settings.json`（PreToolUse `Agent|Task|Workflow`、SubagentStop），repo 的安裝文件沒有記載；Claude 這邊的 session-log hook 設定整套都沒有文件（只有 Codex 的 `docs/hooks-codex-session-log.md`）。換一台機器不會生效也不會報錯（來源：使用者問「換台電腦可以跑嗎」，2026-11-19）
 - [ ] EnterWorktree（約 2.1.331 起）會把 transcript 存到 `<repo>--claude-worktrees-<名稱>` 的 project 資料夾，主專案 session 清單看不到；現在只能事後跑 `bin/merge-worktree-sessions.py <repo>` 搬回（不要對還在跑的 session 搬，用 `--skip`）。沒做：①「worktree project 資料夾 symlink 到主專案資料夾」實測（風險：進 worktree 時若複製舊檔到同一檔可能清空）、② SessionEnd hook 自動搬、③ `agents-and-sessions.md`「主目錄開再 EnterWorktree」那段改寫（照做仍會落到 worktree）（來源：sontis-ai session 500fcc39，2026-11-26）
 - [ ] 延後、等 `cleanup-processes` 用過再決定要不要做：(1) 工作紀錄加 `[proc]`，記下 session 用背景方式開了哪些 server／容器；(2) SessionEnd hook 關掉自己開的；(3) PreToolUse 上的門檻提醒（swap 用掉八成以上時提醒跑 `cleanup-processes`，十分鐘內只提醒一次）；(4) 主對話自己的慢指令記進工作紀錄（現在只有 agent 的 `slowest=`）（來源：本 session 討論，2026-11-19）
+- [ ] 用量優化改法 A（派工交給誰）、B（`bin/agent-dispatch-check.py` 提醒 hook）已做完（2026-11-28）；剩下的還沒做（報告：`docs/reports/2026-11-28-usage-optimization.md` §6）。F：自訂精簡型 agent＋把只給主 session 的規則拆出 CLAUDE.md（先驗證 SessionStart hook 會不會在 subagent 觸發、自訂 agent 是否還載入 CLAUDE.md 與 skill 清單）；C：statusline 快取 context %＋階段交界交接規則＋`/wrap-up` 最後檢查（改 4 處：vibe-island statusline、CLAUDE.md、`agents-and-sessions.md`、`wrap-up`）；D：精簡 global CLAUDE.md；E：停用沒在用的 plugin（來源：本 session，2026-11-28）
+- [ ] 交接規則的兩個暫定值，使用者沒有明確回覆：要交接時先問一句再開新 session；舊 session 留著不關（來源：本 session，2026-11-28）
+- [ ] 待確認：週額度裡 Opus／Sonnet 是否分開計算（影響 A 換 sonnet 能不能省）。Codex 額度已查：11/28 用 16%，一件工作約 0–1%（來源：用量報告，2026-11-28）
+- [ ] `bin/agent-dispatch-check.py` 沒處理否定句：「不截圖、不用 Notion」也會判成要 Claude 工具，壓掉 Codex 提醒（quick-review WR-01，2026-11-28）
+- [ ] 每個 skill 分析：主對話自己做、交給哪種 agent（Codex／sonnet／Explore），以及那個 agent 需要讀到什麼（只給 brief 的哪幾段、不載入 CLAUDE.md／skill 清單）。跟 F（精簡型 agent）一起做（來源：使用者，2026-11-28）
 
 ## 待客戶確認
 
