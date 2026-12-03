@@ -5,7 +5,7 @@ description: Build a by-flow manual test checklist for a client / owner to walk 
 
 # test-checklist — 上線前人工測試檢核表
 
-Reference implementation: pimi (`docs/testing.md`, `docs/qa/launch-checklist.md`, `scripts/qa-checklist-to-xlsx.py`, `scripts/check-test-ids.py`, report `docs/reports/2026-11-28-上線前人工測試檢核表與情境編號.md`). Past formats compared in pimi `docs/reports/2026-11-28-人工測試檢核表-過去五份比較.md`; company-wide QA docs index: `dodo/docs/workflow-inventory/catalog/14-QA 測試清單・問題回饋與回歸.md`.
+Reference implementation: pimi (`docs/testing.md`, `docs/qa/launch-checklist.md`, `scripts/qa-checklist-to-xlsx.py`, `scripts/check-test-ids.py`, report `docs/reports/2026-11-28-上線前人工測試檢核表與情境編號.md`). Past formats compared in pimi `docs/reports/2026-11-28-人工測試檢核表-過去五份比較.md`; company-wide QA docs index: `dodo/docs/workflow-inventory/catalog/14-QA 測試清單・問題回饋與回歸.md`. Second implementation: sontis-ai (`docs/testing.md`, `docs/qa/checklist.md`, `e2e/`). The reference may still be changing — before handing over or merging, `git log` its branch for commits after your copy.
 
 ## 1. Before writing
 
@@ -15,6 +15,7 @@ Reference implementation: pimi (`docs/testing.md`, `docs/qa/launch-checklist.md`
 ## 2. One source of IDs
 
 - Number the spec's acceptance scenarios in place (`情境 04-03：…`, per-file serial, never renumbered; new ones appended). Don't add a separate flows doc if features already cover the flow.
+- Scenarios already coded but clashing across files (e.g. `AT-1` in several features): renumber to `NN-MM`, keep the old code in a `舊編號` column plus a lookup table, update spec, decision docs and test names; leave historical reports as they are.
 - e2e step files named by the scenario IDs they cover; run order from an explicit list in the runner, not filename sort. Setup/system steps use `00-`.
 - `docs/testing.md`: what each layer covers and how to run it, numbering rules, the main line (every scenario once, user-flow order), per-scenario coverage table, where results go.
 - Behaviour the checklist or e2e checks but the spec doesn't describe → add a spec scenario, don't invent an ad-hoc ID.
@@ -43,7 +44,7 @@ Reference implementation: pimi (`docs/testing.md`, `docs/qa/launch-checklist.md`
 
 - One Sheet in the client's shared folder; **each round adds a new tab named by date**, old tabs kept. Before overwriting a tab, read its 結果/備註 columns to confirm they're empty.
 - Needs the Google Sheets connector to edit in place (Drive alone can only create).
-- Style it: dark title bar, section bands, dark table headers, light borders, hidden gridlines, centered ID column, 結果 dropdown (通過／不通過／卡住) with conditional colours, ✓/✗ colours in 我方已驗. Verify by reading values back and rendering a PDF export.
+- Style it in the generator (the xlsx itself, incl. conditional formats), not by hand in Sheets — otherwise the next round's tab is plain: dark title bar, section bands, dark table headers, light borders, hidden gridlines, centered ID column, 結果 dropdown (通過／不通過／卡住) with conditional colours, ✓/✗ colours in 我方已驗. Verify by reading values back and rendering a PDF export.
 
 ## 6. After each round
 
